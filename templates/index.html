@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Turkish → English AI Translator</title>
+    <meta name="description"
+        content="Professional Turkish to English translation with AI-powered token alignment visualization">
+    <meta name="keywords" content="turkish, english, translation, AI, NLP, linguistics">
+
+    <!-- Preload fonts for better performance -->
+    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        as="style">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Favicon -->
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><text y='18' font-size='20'>🇹🇷</text></svg>">
+
+    <style>
+        /* CSS Variables for theming */
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --warning-gradient: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --bg-tertiary: #f1f5f9;
+            --text-primary: #1a202c;
+            --text-secondary: #4a5568;
+            --text-muted: #718096;
+
+            --border-color: #e2e8f0;
+            --border-focus: #667eea;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.15);
+            --shadow-xl: 0 20px 40px rgba(0, 0, 0, 0.1);
+
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+
+            --transition-fast: 0.15s ease;
+            --transition-normal: 0.25s ease;
+            --transition-slow: 0.35s ease;
+        }
+
+        /* Dark mode support */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-primary: #1a202c;
+                --bg-secondary: #2d3748;
+                --bg-tertiary: #4a5568;
+                --text-primary: #f7fafc;
+                --text-secondary: #e2e8f0;
+                --text-muted: #a0aec0;
+                --border-color: #4a5568;
+            }
+        }
+
+        /* Reset and base styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--primary-gradient);
+            min-height: 100vh;
+            line-height: 1.6;
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        /* Animated background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.3) 0%, transparent 50%);
+            animation: bgAnimation 20s ease-in-out infinite;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        @keyframes bgAnimation {
+
+            0%,
+            100% {
+                transform: rotate(0deg) scale(1);
+            }
+
+            50% {
+                transform: rotate(180deg) scale(1.1);
+            }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Header with enhanced styling */
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: -1rem;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 4px;
+            background: var(--secondary-gradient);
+            border-radius: 2px;
+        }
+
+        .title {
+            color: white;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 800;
+            margin-bottom: 0.75rem;
+            text-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: clamp(1rem, 2.5vw, 1.25rem);
+            font-weight: 400;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease-out 0.3s forwards;
+        }
+
+        /* Enhanced main card */
+        .translator-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-xl);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .translator-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--primary-gradient);
+        }
+
+        .card-content {
+            padding: 3rem;
+        }
+
+        /* Enhanced input section */
+        .input-section {
+            margin-bottom: 3rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 1.5rem;
+            align-items: end;
+        }
+
+        .form-group {
+            position: relative;
+        }
+
+        .label {
+            display: block;
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .text-input {
+            width: 100%;
+            padding: 1.25rem 1.5rem;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-size: 1.1rem;
+            font-family: inherit;
+            transition: all var(--transition-normal);
+            resize: vertical;
+            min-height: 140px;
+            background: var(--bg-primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .text-input:focus {
+            outline: none;
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1), var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        .text-input::placeholder {
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        /* Character counter */
+        .char-counter {
+            position: absolute;
+            bottom: 0.5rem;
+            right: 1rem;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            background: rgba(255, 255, 255, 0.9);
+            padding: 0.25rem 0.5rem;
+            border-radius: var(--radius-sm);
+            backdrop-filter: blur(10px);
+        }
+
+        .char-counter.warning {
+            color: #f59e0b;
+        }
+
+        .char-counter.error {
+            color: #ef4444;
+        }
+
+        .pronoun-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .pronoun-options {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .pronoun-option {
+            position: relative;
+        }
+
+        .pronoun-radio {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .pronoun-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.75rem 1rem;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all var(--transition-normal);
+            font-weight: 500;
+            min-width: 80px;
+        }
+
+        .pronoun-radio:checked+.pronoun-label {
+            background: var(--primary-gradient);
+            color: white;
+            border-color: transparent;
+            box-shadow: var(--shadow-md);
+        }
+
+        .pronoun-label:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        /* Enhanced translate button */
+        .translate-btn {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            padding: 1.25rem 2rem;
+            border-radius: var(--radius-md);
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-normal);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            min-width: 160px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+        }
+
+        .translate-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.6s;
+        }
+
+        .translate-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .translate-btn:hover:not(:disabled)::before {
+            left: 100%;
+        }
+
+        .translate-btn:active:not(:disabled) {
+            transform: translateY(-1px);
+        }
+
+        .translate-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Loading animation */
+        .loading-spinner {
+            width: 22px;
+            height: 22px;
+            border: 2.5px solid rgba(255, 255, 255, 0.3);
+            border-top: 2.5px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            display: none;
+        }
+
+        .translate-btn.loading .loading-spinner {
+            display: block;
+        }
+
+        .translate-btn.loading .btn-text {
+            display: none;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Status indicator */
+        .status-indicator {
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--radius-md);
+            font-weight: 500;
+            margin-bottom: 1.5rem;
+            display: none;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .status-indicator.success {
+            background: rgba(34, 197, 94, 0.1);
+            color: #166534;
+            border: 1px solid rgba(34, 197, 94, 0.2);
+            display: flex;
+        }
+
+        .status-indicator.error {
+            background: rgba(239, 68, 68, 0.1);
+            color: #dc2626;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            display: flex;
+        }
+
+        /* Enhanced results section */
+        .results-section {
+            animation: fadeInUp 0.6s ease-out;
+            border-top: 1px solid var(--border-color);
+            padding-top: 3rem;
+            margin-top: 2rem;
+        }
+
+        .results-section.hidden {
+            display: none;
+        }
+
+        .result-group {
+            margin-bottom: 2.5rem;
+        }
+
+        .result-title {
+            color: var(--text-primary);
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .result-title::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: var(--primary-gradient);
+            border-radius: 2px;
+        }
+
+        .translation-text {
+            background: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 2rem;
+            font-size: 1.2rem;
+            line-height: 1.8;
+            color: var(--text-primary);
+            min-height: 80px;
+            box-shadow: var(--shadow-sm);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .translation-text::before {
+            content: '"';
+            position: absolute;
+            top: 0.5rem;
+            left: 1rem;
+            font-size: 3rem;
+            color: rgba(102, 126, 234, 0.1);
+            font-family: serif;
+        }
+
+        .translation-text::after {
+            content: '"';
+            position: absolute;
+            bottom: -1rem;
+            right: 1rem;
+            font-size: 3rem;
+            color: rgba(102, 126, 234, 0.1);
+            font-family: serif;
+        }
+
+        /* Enhanced tokens display */
+        .tokens-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .token-group {
+            position: relative;
+        }
+
+        .tokens-display {
+            background: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+            min-height: 140px;
+            line-height: 2.2;
+            box-shadow: var(--shadow-sm);
+            position: relative;
+            overflow: auto;
+            max-height: 300px;
+        }
+
+        .token {
+            display: inline-block;
+            padding: 0.4rem 0.75rem;
+            margin: 0.15rem;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            font-weight: 500;
+            position: relative;
+            border: 1px solid transparent;
+        }
+
+        .tr-token {
+            background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+            color: #1e40af;
+        }
+
+        .en-token {
+            background: linear-gradient(135deg, #dcfce7, #bbf7d0);
+            color: #166534;
+        }
+
+        .token:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: var(--shadow-md);
+            z-index: 10;
+        }
+
+        .token.highlighted {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: var(--shadow-lg);
+            z-index: 20;
+        }
+
+        .tr-token.highlighted {
+            background: var(--primary-gradient);
+            color: white;
+        }
+
+        .en-token.highlighted {
+            background: var(--success-gradient);
+            color: white;
+        }
+
+        /* Enhanced tooltip */
+        .token::after {
+            content: attr(data-pos) ' ' attr(data-morph);
+            position: absolute;
+            bottom: calc(100% + 8px);
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 0.5rem 0.75rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.8rem;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity var(--transition-fast);
+            z-index: 1000;
+            box-shadow: var(--shadow-md);
+        }
+
+        .token:hover::after {
+            opacity: 1;
+        }
+
+        .token:not([data-pos])::after {
+            display: none;
+        }
+
+        /* Alignment display */
+        .alignment-info {
+            position: relative;
+        }
+
+        .alignment-display {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            border: 2px solid #f59e0b;
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+            color: #92400e;
+            font-weight: 600;
+            text-align: center;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-sm);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .alignment-display::before {
+            content: '🔗';
+            position: absolute;
+            top: 0.5rem;
+            right: 1rem;
+            font-size: 1.5rem;
+            opacity: 0.3;
+        }
+
+        /* Statistics section */
+        .stats-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .stat-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+            transition: all var(--transition-normal);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            background: var(--primary-gradient);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Error section */
+        .error-section {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        .error-section.hidden {
+            display: none;
+        }
+
+        .error-message {
+            background: rgba(239, 68, 68, 0.1);
+            border: 2px solid rgba(239, 68, 68, 0.2);
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+            color: #dc2626;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .error-icon {
+            font-size: 1.5rem;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-5px);
+            }
+
+            75% {
+                transform: translateX(5px);
+            }
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        /* Custom scrollbar */
+        .tokens-display::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .tokens-display::-webkit-scrollbar-track {
+            background: var(--bg-tertiary);
+            border-radius: 4px;
+        }
+
+        .tokens-display::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        .tokens-display::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        /* Responsive design */
+        @media (max-width: 1024px) {
+            .tokens-container {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .card-content {
+                padding: 2rem;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .pronoun-options {
+                flex-wrap: wrap;
+            }
+
+            .translate-btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .title {
+                font-size: 2.5rem;
+            }
+
+            .stats-section {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .card-content {
+                padding: 1.5rem;
+            }
+
+            .stats-section {
+                grid-template-columns: 1fr;
+            }
+
+            .pronoun-label {
+                min-width: 70px;
+                padding: 0.5rem 0.75rem;
+            }
+        }
+
+        /* Accessibility improvements */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* Focus styles for better accessibility */
+        .translate-btn:focus,
+        .text-input:focus,
+        .pronoun-label:focus {
+            outline: 2px solid var(--border-focus);
+            outline-offset: 2px;
+        }
+
+        /* High contrast mode support */
+        @media (prefers-contrast: high) {
+            :root {
+                --border-color: #000000;
+                --text-secondary: #000000;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header class="header">
+            <h1 class="title">Turkish → English AI Translator</h1>
+            <p class="subtitle">Professional translation with advanced token alignment visualization</p>
+        </header>
+
+        <div class="translator-card">
+            <div class="card-content">
+                <div class="input-section">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="text-input" class="label">Turkish Text</label>
+                            <div style="position: relative;">
+                                <textarea id="text-input" class="text-input"
+                                    placeholder="Enter Turkish text to translate..." rows="5" maxlength="2000"
+                                    aria-describedby="char-counter"></textarea>
+                                <div id="char-counter" class="char-counter">0 / 2000</div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="pronoun-group">
+                                <label class="label">Preferred Pronouns</label>
+                                <div class="pronoun-options">
+                                    <div class="pronoun-option">
+                                        <input type="radio" id="pronoun-they" name="pronoun" value="they"
+                                            class="pronoun-radio" checked>
+                                        <label for="pronoun-they" class="pronoun-label">they/them</label>
+                                    </div>
+                                    <div class="pronoun-option">
+                                        <input type="radio" id="pronoun-he" name="pronoun" value="he"
+                                            class="pronoun-radio">
+                                        <label for="pronoun-he" class="pronoun-label">he/him</label>
+                                    </div>
+                                    <div class="pronoun-option">
+                                        <input type="radio" id="pronoun-she" name="pronoun" value="she"
+                                            class="pronoun-radio">
+                                        <label for="pronoun-she" class="pronoun-label">she/her</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button id="translate-btn" class="translate-btn" style="margin-top: 1rem;">
+                                <span class="btn-text">✨ Translate</span>
+                                <div class="loading-spinner"></div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="status-indicator" class="status-indicator"></div>
+
+                <div id="results-section" class="results-section hidden">
+                    <div class="result-group">
+                        <h3 class="result-title">Translation</h3>
+                        <div id="translation-text" class="translation-text"></div>
+                    </div>
+
+                    <div class="stats-section">
+                        <div class="stat-card">
+                            <div id="tr-count" class="stat-value">0</div>
+                            <div class="stat-label">Turkish Tokens</div>
+                        </div>
+                        <div class="stat-card">
+                            <div id="en-count" class="stat-value">0</div>
+                            <div class="stat-label">English Tokens</div>
+                        </div>
+                        <div class="stat-card">
+                            <div id="align-count" class="stat-value">0</div>
+                            <div class="stat-label">Alignments</div>
+                        </div>
+                    </div>
+
+                    <div class="tokens-container">
+                        <div class="token-group">
+                            <h3 class="result-title">Turkish Tokens</h3>
+                            <div id="tr-tokens" class="tokens-display"></div>
+                        </div>
+
+                        <div class="token-group">
+                            <h3 class="result-title">English Tokens</h3>
+                            <div id="en-tokens" class="tokens-display"></div>
+                        </div>
+                    </div>
+
+                    <div class="alignment-info">
+                        <h3 class="result-title">Token Alignments</h3>
+                        <div id="alignment-display" class="alignment-display">
+                            Hover over tokens to see their alignments
+                        </div>
+                    </div>
+                </div>
+
+                <div id="error-section" class="error-section hidden">
+                    <div class="error-message">
+                        <span class="error-icon">⚠️</span>
+                        <div>
+                            <strong>Error:</strong> <span id="error-text"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class TranslatorApp {
+            constructor() {
+                this.initElements();
+                this.bindEvents();
+                this.currentData = null;
+                this.maxLength = 2000;
+            }
+
+            initElements() {
+                this.textInput = document.getElementById('text-input');
+                this.pronounRadios = document.querySelectorAll('input[name="pronoun"]');
+                this.translateBtn = document.getElementById('translate-btn');
+                this.statusIndicator = document.getElementById('status-indicator');
+                this.resultsSection = document.getElementById('results-section');
+                this.errorSection = document.getElementById('error-section');
+                this.translationText = document.getElementById('translation-text');
+                this.trTokens = document.getElementById('tr-tokens');
+                this.enTokens = document.getElementById('en-tokens');
+                this.alignmentDisplay = document.getElementById('alignment-display');
+                this.charCounter = document.getElementById('char-counter');
+                this.trCount = document.getElementById('tr-count');
+                this.enCount = document.getElementById('en-count');
+                this.alignCount = document.getElementById('align-count');
+            }
+
+            bindEvents() {
+                this.translateBtn.addEventListener('click', () => this.translate());
+
+                this.textInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                        e.preventDefault();
+                        this.translate();
+                    }
+                });
+
+                this.textInput.addEventListener('input', () => this.updateCharCounter());
+                this.textInput.addEventListener('paste', () => {
+                    setTimeout(() => this.updateCharCounter(), 0);
+                });
+
+                // Auto-save to localStorage
+                this.textInput.addEventListener('input', () => {
+                    try {
+                        localStorage.setItem('translator_text', this.textInput.value);
+                    } catch (e) {
+                        // Ignore localStorage errors
+                    }
+                });
+
+                // Load saved text
+                try {
+                    const savedText = localStorage.getItem('translator_text');
+                    if (savedText) {
+                        this.textInput.value = savedText;
+                        this.updateCharCounter();
+                    }
+                } catch (e) {
+                    // Ignore localStorage errors
+                }
+            }
+
+            updateCharCounter() {
+                const length = this.textInput.value.length;
+                this.charCounter.textContent = `${length} / ${this.maxLength}`;
+
+                if (length > this.maxLength * 0.9) {
+                    this.charCounter.classList.add('warning');
+                } else {
+                    this.charCounter.classList.remove('warning');
+                }
+
+                if (length > this.maxLength) {
+                    this.charCounter.classList.add('error');
+                } else {
+                    this.charCounter.classList.remove('error');
+                }
+            }
+
+            getSelectedPronoun() {
+                const selected = document.querySelector('input[name="pronoun"]:checked');
+                return selected ? selected.value : 'they';
+            }
+
+            async translate() {
+                const text = this.textInput.value.trim();
+                if (!text) {
+                    this.showStatus('Please enter some Turkish text to translate.', 'error');
+                    return;
+                }
+
+                if (text.length > this.maxLength) {
+                    this.showStatus(`Text is too long. Maximum ${this.maxLength} characters allowed.`, 'error');
+                    return;
+                }
+
+                this.setLoading(true);
+                this.hideResults();
+                this.hideError();
+                this.showStatus('Translating...', 'info');
+
+                try {
+                    const response = await fetch('/api/translate', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            text: text,
+                            pronoun: this.getSelectedPronoun()
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(data.error || 'Translation failed');
+                    }
+
+                    this.currentData = data;
+                    this.displayResults(data);
+                    this.showStatus('Translation completed successfully!', 'success');
+
+                    // Auto-hide success message
+                    setTimeout(() => this.hideStatus(), 3000);
+
+                } catch (error) {
+                    console.error('Translation error:', error);
+                    this.showError(error.message);
+                    this.hideStatus();
+                } finally {
+                    this.setLoading(false);
+                }
+            }
+
+            displayResults(data) {
+                // Display translation
+                this.translationText.textContent = data.translation;
+
+                // Update statistics
+                this.trCount.textContent = data.tr_tokens.length;
+                this.enCount.textContent = data.en_tokens.length;
+                this.alignCount.textContent = data.align.length;
+
+                // Render tokens
+                this.renderTokens(data.tr_tokens, this.trTokens, 'tr');
+                this.renderTokens(data.en_tokens, this.enTokens, 'en');
+
+                this.showResults();
+            }
+
+            renderTokens(tokens, container, lang) {
+                container.innerHTML = '';
+
+                tokens.forEach(token => {
+                    const tokenEl = document.createElement('span');
+                    tokenEl.className = `token ${lang}-token`;
+                    tokenEl.textContent = token.text;
+                    tokenEl.dataset.index = token.i;
+                    tokenEl.dataset.lang = lang;
+
+                    if (token.pos) {
+                        tokenEl.dataset.pos = token.pos;
+                    }
+                    if (token.morph) {
+                        tokenEl.dataset.morph = token.morph;
+                    }
+
+                    tokenEl.addEventListener('mouseenter', () => this.showAlignment(token.i, lang));
+                    tokenEl.addEventListener('mouseleave', () => this.clearAlignment());
+
+                    container.appendChild(tokenEl);
+                });
+            }
+
+            showAlignment(tokenIndex, lang) {
+                if (!this.currentData) return;
+
+                this.clearAlignment();
+
+                const alignments = this.currentData.align.filter(([trIdx, enIdx]) =>
+                    lang === 'tr' ? trIdx === tokenIndex : enIdx === tokenIndex
+                );
+
+                alignments.forEach(([trIdx, enIdx]) => {
+                    const trToken = this.trTokens.querySelector(`[data-index="${trIdx}"]`);
+                    const enToken = this.enTokens.querySelector(`[data-index="${enIdx}"]`);
+
+                    if (trToken) trToken.classList.add('highlighted');
+                    if (enToken) enToken.classList.add('highlighted');
+                });
+
+                if (alignments.length > 0) {
+                    const alignmentText = lang === 'tr'
+                        ? `Turkish token "${this.currentData.tr_tokens[tokenIndex]?.text}" aligns with English tokens: ${alignments.map(([, en]) => `"${this.currentData.en_tokens[en]?.text}"`).join(', ')}`
+                        : `English token "${this.currentData.en_tokens[tokenIndex]?.text}" aligns with Turkish tokens: ${alignments.map(([tr,]) => `"${this.currentData.tr_tokens[tr]?.text}"`).join(', ')}`;
+
+                    this.alignmentDisplay.textContent = alignmentText;
+                } else {
+                    this.alignmentDisplay.textContent = 'No alignments found for this token';
+                }
+            }
+
+            clearAlignment() {
+                document.querySelectorAll('.token.highlighted').forEach(el => {
+                    el.classList.remove('highlighted');
+                });
+                this.alignmentDisplay.textContent = 'Hover over tokens to see their alignments';
+            }
+
+            setLoading(loading) {
+                this.translateBtn.classList.toggle('loading', loading);
+                this.translateBtn.disabled = loading;
+            }
+
+            showStatus(message, type) {
+                this.statusIndicator.textContent = message;
+                this.statusIndicator.className = `status-indicator ${type}`;
+            }
+
+            hideStatus() {
+                this.statusIndicator.style.display = 'none';
+                setTimeout(() => {
+                    this.statusIndicator.className = 'status-indicator';
+                    this.statusIndicator.style.display = '';
+                }, 300);
+            }
+
+            showResults() {
+                this.resultsSection.classList.remove('hidden');
+                this.resultsSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+
+            hideResults() {
+                this.resultsSection.classList.add('hidden');
+            }
+
+            showError(message) {
+                document.getElementById('error-text').textContent = message;
+                this.errorSection.classList.remove('hidden');
+            }
+
+            hideError() {
+                this.errorSection.classList.add('hidden');
+            }
+        }
+
+        // Initialize the app when the DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            new TranslatorApp();
+        });
+
+        // Add some performance monitoring
+        if ('performance' in window) {
+            window.addEventListener('load', () => {
+                setTimeout(() => {
+                    const perfData = performance.getEntriesByType('navigation')[0];
+                    console.log(`Page load time: ${perfData.loadEventEnd - perfData.loadEventStart}ms`);
+                }, 0);
+            });
+        }
+    </script>
+</body>
+
+</html>

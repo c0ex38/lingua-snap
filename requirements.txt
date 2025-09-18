@@ -1,0 +1,33 @@
+# Core Flask dependencies
+Flask==3.0.0
+Werkzeug==3.0.1
+
+# HTTP requests
+requests==2.31.0
+
+# Environment variables
+python-dotenv==1.0.0
+
+# Rate limiting
+Flask-Limiter==3.5.0
+
+# CORS support
+Flask-CORS==4.0.0
+
+# Production server (optional - for deployment)
+gunicorn==21.2.0
+
+# Redis for rate limiting (optional - for production)
+redis==5.0.1
+
+# Security
+cryptography==41.0.7
+
+# Logging
+structlog==23.2.0
+
+# Development dependencies (optional)
+pytest==7.4.3
+pytest-flask==1.3.0
+black==23.11.0
+flake8==6.1.0
